@@ -5,32 +5,35 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Offline, evidence-based phishing triage for saved email.">
   <title>Mail Triage | Phishing Analysis</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
 </head>
-<body>
+<body data-mode="local">
   <header class="topbar">
     <div class="shell topbar-inner">
       <a class="brand" href="/" aria-label="Mail Triage home">
         <span class="brand-mark" aria-hidden="true"><span class="envelope"></span></span>
         <span>Mail Triage</span>
       </a>
-      <span class="offline"><span class="status-dot" aria-hidden="true"></span> Local analysis</span>
+      <span class="offline" data-local-only><span class="status-dot" aria-hidden="true"></span> Local analysis</span>
+      <span class="offline" data-demo-only><span class="status-dot" aria-hidden="true"></span> Portfolio demo</span>
     </div>
   </header>
   <main class="shell">
     <div class="page-heading">
       <div>
         <h1>Phishing Triage</h1>
-        <p>Inspect a saved email and see the evidence behind its risk score.</p>
+        <p data-local-only>Inspect a saved email and see the evidence behind its risk score.</p>
+        <p data-demo-only>Compare fictional emails and see the evidence behind each risk score.</p>
       </div>
       <button id="export" class="button export" type="button" disabled><span class="download-icon" aria-hidden="true">↓</span> Export JSON</button>
     </div>
     <div class="workspace">
       <aside class="sidebar">
         <section class="card intake" aria-labelledby="intake-title">
-          <h2 id="intake-title">Analyze an email</h2>
-          <label id="drop-zone" class="drop-zone">
+          <h2 id="intake-title" data-local-only>Analyze an email</h2>
+          <label id="drop-zone" class="drop-zone" data-local-only>
             <input id="file-input" type="file" accept=".eml,message/rfc822">
             <span class="upload-mark" aria-hidden="true">↑</span>
             <strong>Choose an .eml file</strong>
@@ -56,9 +59,13 @@
             </button>
           </div>
         </section>
-        <div class="privacy">
+        <div class="privacy" data-local-only>
           <span class="lock-icon" aria-hidden="true"></span>
           <div><strong>Files stay on this device</strong><p>Links are inspected as text. Attachments are listed by metadata only.</p></div>
+        </div>
+        <div class="privacy" data-demo-only>
+          <span class="lock-icon" aria-hidden="true"></span>
+          <div><strong>Analyze your own email locally</strong><p>The <a href="https://github.com/07Geethan/mail-triage#run-locally">Python CLI and local dashboard</a> support private file analysis.</p></div>
         </div>
       </aside>
       <div class="results">

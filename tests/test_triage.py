@@ -2,12 +2,14 @@ import http.client
 import json
 import subprocess
 import sys
+import tempfile
 import threading
 import unittest
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 from triage.analyzer import MAX_BYTES, MAX_URLS, analyze
+from triage.build_demo import build_demo
 from triage.server import DashboardHandler
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -182,3 +184,21 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(status, 413)
         status, _, _ = self.request("POST", "/api/analyze?filename=a.eml", b"x", {"Content-Type": "text/plain"})
         self.assertEqual(status, 415)
+
+
+class HostedDemoTests(unittest.TestCase):
+    def test_static_build_contains_only_dashboard_and_fictional_reports(self):
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder) / "dist"
+            build_demo(output)
+            self.assertIn('data-mode="demo"', (output / "index.html").read_text())
+            self.assertEqual(
+                {file.relative_to(output).as_posix() for file in output.rglob("*") if file.is_file()},
+                {
+                    "index.html", "style.css", "app.js", "icon.svg", "samples/benign.eml.json",
+                    "samples/suspicious.eml.json", "samples/unusual-url.eml.json",
+                },
+            )
+            for file in (output / "samples").glob("*.json"):
+                name = file.stem
+                self.assertEqual(json.loads(file.read_text()), analyze(fixture(name), name))

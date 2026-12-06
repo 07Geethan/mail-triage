@@ -5,6 +5,7 @@ const tabs = Array.from(document.querySelectorAll("[data-tab]"));
 const samples = Array.from(document.querySelectorAll("[data-sample]"));
 const dropZone = byId("drop-zone");
 const fileInput = byId("file-input");
+const hostedDemo = document.body.dataset.mode === "demo";
 const reportSection = byId("report");
 const exportButton = byId("export");
 let report;
@@ -120,7 +121,8 @@ function showError(message) {
   const error = byId("file-error");
   error.textContent = message;
   error.hidden = false;
-  if (!report) byId("initial-status").textContent = "Choose a demo email or upload a saved message.";
+  if (!report) byId("initial-status").textContent = hostedDemo
+    ? "Choose a demo email." : "Choose a demo email or upload a saved message.";
 }
 
 async function loadReport(url, options, sample) {
@@ -137,7 +139,8 @@ async function loadReport(url, options, sample) {
     if (!response.ok) throw new Error(result.error || "Analysis failed.");
   } catch (error) {
     if (request.signal.aborted) return;
-    showError(error instanceof TypeError ? "Could not reach the local analyzer." : error.message);
+    const connectionError = hostedDemo ? "Could not load the demo report." : "Could not reach the local analyzer.";
+    showError(error instanceof TypeError ? connectionError : error.message);
     byId("analysis-status").textContent = "Analysis failed.";
     exportButton.disabled = !report;
     return;
@@ -161,7 +164,8 @@ async function loadReport(url, options, sample) {
 }
 
 function loadSample(name) {
-  loadReport("/api/samples/" + name, {}, name);
+  const url = hostedDemo ? "/samples/" + name + ".json" : "/api/samples/" + name;
+  loadReport(url, {}, name);
 }
 
 function loadFile(file) {
@@ -179,23 +183,25 @@ function loadFile(file) {
 for (const button of samples) {
   button.addEventListener("click", () => loadSample(button.dataset.sample));
 }
-fileInput.addEventListener("change", () => {
-  loadFile(fileInput.files[0]);
-  fileInput.value = "";
-});
-dropZone.addEventListener("dragover", (event) => {
-  event.preventDefault();
-  dropZone.classList.add("drag-active");
-});
-dropZone.addEventListener("dragleave", (event) => {
-  if (!dropZone.contains(event.relatedTarget)) dropZone.classList.remove("drag-active");
-});
-dropZone.addEventListener("drop", (event) => {
-  event.preventDefault();
-  dropZone.classList.remove("drag-active");
-  if (event.dataTransfer.files.length > 1) return showError("Choose one .eml file at a time.");
-  loadFile(event.dataTransfer.files[0]);
-});
+if (!hostedDemo) {
+  fileInput.addEventListener("change", () => {
+    loadFile(fileInput.files[0]);
+    fileInput.value = "";
+  });
+  dropZone.addEventListener("dragover", (event) => {
+    event.preventDefault();
+    dropZone.classList.add("drag-active");
+  });
+  dropZone.addEventListener("dragleave", (event) => {
+    if (!dropZone.contains(event.relatedTarget)) dropZone.classList.remove("drag-active");
+  });
+  dropZone.addEventListener("drop", (event) => {
+    event.preventDefault();
+    dropZone.classList.remove("drag-active");
+    if (event.dataTransfer.files.length > 1) return showError("Choose one .eml file at a time.");
+    loadFile(event.dataTransfer.files[0]);
+  });
+}
 window.addEventListener("dragover", (event) => event.preventDefault());
 window.addEventListener("drop", (event) => event.preventDefault());
 

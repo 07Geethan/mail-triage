@@ -22,6 +22,10 @@ python3 -m triage analyze samples/suspicious.eml > suspicious-report.json
 python3 -m unittest discover -s tests -v
 ```
 
+## Deploy the demo on Vercel
+
+Import this repository in Vercel with the repository root as the project directory. The included `vercel.json` builds the dashboard to `dist/` with `python3 -m triage.build_demo`. Python generates the three fictional reports at build time. The hosted dashboard supports sample switching, evidence inspection, and JSON export. For private email uploads, use the local dashboard or CLI above.
+
 ## Interview demo
 
 | Saved email | Score | What to show |
