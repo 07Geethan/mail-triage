@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Offline, evidence-based phishing triage for saved email.">
+  <title>Mail Triage | Phishing Analysis</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="/" aria-label="Mail Triage home">
+        <span class="brand-mark" aria-hidden="true"><span class="envelope"></span></span>
+        <span>Mail Triage</span>
+      </a>
+      <span class="offline"><span class="status-dot" aria-hidden="true"></span> Local analysis</span>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="page-heading">
+      <div>
+        <h1>Phishing Triage</h1>
+        <p>Inspect a saved email and see the evidence behind its risk score.</p>
+      </div>
+      <button id="export" class="button export" type="button" disabled><span class="download-icon" aria-hidden="true">↓</span> Export JSON</button>
+    </div>
+    <div class="workspace">
+      <aside class="sidebar">
+        <section class="card intake" aria-labelledby="intake-title">
+          <h2 id="intake-title">Analyze an email</h2>
+          <label id="drop-zone" class="drop-zone">
+            <input id="file-input" type="file" accept=".eml,message/rfc822">
+            <span class="upload-mark" aria-hidden="true">↑</span>
+            <strong>Choose an .eml file</strong>
+            <span>or drag and drop · Up to 5 MiB</span>
+          </label>
+          <p id="file-error" class="file-error" role="alert" hidden></p>
+          <div class="sample-list" aria-labelledby="sample-title">
+            <h3 id="sample-title">Demo emails</h3>
+            <button class="sample" data-sample="benign.eml" type="button" aria-pressed="false">
+              <span class="file-icon" aria-hidden="true"></span>
+              <span><strong>Benign message</strong><small>Team meeting notes</small></span>
+              <span class="sample-chevron" aria-hidden="true">›</span>
+            </button>
+            <button class="sample" data-sample="suspicious.eml" type="button" aria-pressed="false">
+              <span class="file-icon" aria-hidden="true"></span>
+              <span><strong>Suspicious message</strong><small>Mailbox verification</small></span>
+              <span class="sample-chevron" aria-hidden="true">›</span>
+            </button>
+            <button class="sample" data-sample="unusual-url.eml" type="button" aria-pressed="false">
+              <span class="file-icon" aria-hidden="true"></span>
+              <span><strong>Unusual URL</strong><small>Portal access reference</small></span>
+              <span class="sample-chevron" aria-hidden="true">›</span>
+            </button>
+          </div>
+        </section>
+        <div class="privacy">
+          <span class="lock-icon" aria-hidden="true"></span>
+          <div><strong>Files stay on this device</strong><p>Links are inspected as text. Attachments are listed by metadata only.</p></div>
+        </div>
+      </aside>
+      <div class="results">
+        <p id="analysis-status" class="visually-hidden" role="status"></p>
+        <p id="initial-status" class="card initial-status">Loading the suspicious demo email…</p>
+        <div id="report" hidden>
+          <section class="risk-card" aria-labelledby="risk-title">
+            <div class="risk-main">
+              <div class="risk-copy">
+                <div class="risk-label"><h2 id="risk-title">Risk assessment</h2><span id="risk-badge" class="risk-badge"></span></div>
+                <div class="score"><strong id="score"></strong><span id="max-score"></span></div>
+                <p id="risk-summary"></p>
+              </div>
+              <dl class="risk-stats">
+                <div><dd id="finding-count"></dd><dt>Triggered rules</dt></div>
+                <div><dd id="link-count"></dd><dt>Unique URLs</dt></div>
+              </dl>
+            </div>
+            <div class="risk-scale" aria-label="Score bands">
+              <div data-level="low"><span></span><p id="low-range"></p></div>
+              <div data-level="medium"><span></span><p id="medium-range"></p></div>
+              <div data-level="high"><span></span><p id="high-range"></p></div>
+            </div>
+          </section>
+          <section class="card evidence-card" aria-label="Analysis report">
+            <div class="report-heading">
+              <div class="report-file"><span class="file-icon" aria-hidden="true"></span><span id="report-filename"></span></div>
+              <h2 id="report-subject"></h2>
+            </div>
+            <div class="tabs" role="tablist" aria-label="Report sections">
+              <button id="tab-findings" type="button" role="tab" data-tab="findings" aria-controls="findings" aria-selected="true">Findings</button>
+              <button id="tab-headers" type="button" role="tab" data-tab="headers" aria-controls="headers" aria-selected="false" tabindex="-1">Headers</button>
+              <button id="tab-artifacts" type="button" role="tab" data-tab="artifacts" aria-controls="artifacts" aria-selected="false" tabindex="-1">URLs &amp; files</button>
+              <button id="tab-method" type="button" role="tab" data-tab="method" aria-controls="method" aria-selected="false" tabindex="-1">Methodology</button>
+            </div>
+            <div id="findings" role="tabpanel" aria-labelledby="tab-findings" tabindex="0">
+              <div class="table-scroll">
+                <table id="findings-table">
+                  <caption class="visually-hidden">Triggered rules and supporting evidence</caption>
+                  <thead><tr><th scope="col">Indicator</th><th scope="col">Evidence</th><th scope="col">Points</th></tr></thead>
+                  <tbody id="finding-rows"></tbody>
+                </table>
+              </div>
+              <p id="no-findings" class="panel-content muted" hidden>No scoring rules triggered. Check the message context before acting on unexpected requests.</p>
+            </div>
+            <div id="headers" class="panel-content" role="tabpanel" aria-labelledby="tab-headers" tabindex="0" hidden>
+              <dl id="header-list" class="header-list"></dl>
+            </div>
+            <div id="artifacts" class="panel-content" role="tabpanel" aria-labelledby="tab-artifacts" tabindex="0" hidden>
+              <h3>Plain-text URLs</h3>
+              <ul id="url-list" class="artifact-list"></ul>
+              <h3>Attachment metadata</h3>
+              <ul id="attachment-list" class="artifact-list"></ul>
+            </div>
+            <div id="method" class="panel-content methodology" role="tabpanel" aria-labelledby="tab-method" tabindex="0" hidden>
+              <h3>How the score is calculated</h3>
+              <p>Each rule adds its points once per email. Score bands are illustrative triage priorities. The score does not estimate a probability of phishing.</p>
+              <ul id="rule-list" class="artifact-list"></ul>
+              <h3>Coverage and limitations</h3>
+              <p>Legitimate support providers can use a different Reply-To domain. Internal tools can link to an IP address. A malicious message can use matching domains and ordinary HTTPS links. This tool checks plain-text HTTP and HTTPS URLs and can miss HTML-only links, obfuscated URLs, and malicious attachments.</p>
+              <h3>Email authentication</h3>
+              <dl class="header-list">
+                <div><dt>SPF</dt><dd>Checks whether the sending server is authorized for the SMTP envelope identity.</dd></div>
+                <div><dt>DKIM</dt><dd>Checks a domain’s cryptographic signature over selected headers and the message body.</dd></div>
+                <div><dt>DMARC</dt><dd>Checks whether a passing SPF or DKIM identity aligns with the visible From domain.</dd></div>
+              </dl>
+              <p>This offline report leaves authentication unverified. Trusted mail infrastructure can supply authentication results.</p>
+            </div>
+          </section>
+          <section id="notes-card" class="card followup" aria-labelledby="notes-title" hidden>
+            <h2 id="notes-title">Parsing notes</h2>
+            <ul id="notes-list"></ul>
+          </section>
+          <section class="card followup" aria-labelledby="actions-title">
+            <h2 id="actions-title">Recommended analyst actions</h2>
+            <ol id="actions-list"></ol>
+          </section>
+        </div>
+      </div>
+    </div>
+    <footer>Mail Triage <span aria-hidden="true">·</span> Heuristic scores for analyst review</footer>
+  </main>
+</body>
+</html>

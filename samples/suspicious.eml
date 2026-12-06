@@ -1,0 +1,11 @@
+From: Northstar IT <helpdesk@northstar.example>
+Reply-To: Account Support <support@casework.example>
+To: Analyst <analyst@inbox.example>
+Subject: Action required - mailbox verification
+Date: Wed, 20 May 2026 09:12:00 +0000
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+A mailbox verification request was opened for your account.
+Review the request at https://192.0.2.41/mailbox or
+https://northstar.example@casework.example/session.

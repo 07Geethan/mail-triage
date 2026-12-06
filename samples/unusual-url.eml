@@ -1,0 +1,18 @@
+From: Portal Notifications <notify@studio.example>
+To: Analyst <analyst@inbox.example>
+Subject: Portal access reference
+Date: Thu, 21 May 2026 14:30:00 +0000
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="demo-boundary"
+
+--demo-boundary
+Content-Type: text/plain; charset=UTF-8
+
+For your reference: https://studio.example@portal.example/reference
+The accompanying attachment is a fictional sample.
+--demo-boundary
+Content-Type: text/plain; charset=UTF-8
+Content-Disposition: attachment; filename="reference.txt"
+
+Fictional attachment content.
+--demo-boundary--
